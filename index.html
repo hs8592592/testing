@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2A-L9 · 我今天很忙</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f7f5f0;color:#1a1a1a;min-height:100vh}
+.page{display:none}
+.page.active{display:block}
+/* ── Setup ── */
+.setup{max-width:820px;margin:0 auto;padding:2rem 1.5rem}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e0ddd8}
+.brand-icon{width:48px;height:48px;background:#1a1a1a;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-family:'Noto Serif SC',serif;flex-shrink:0}
+.brand h1{font-size:18px;font-weight:700;font-family:'Noto Serif SC',serif}
+.brand p{font-size:12px;color:#888;margin-top:2px}
+.section-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#888;margin-bottom:1rem}
+.tier-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:1.5rem}
+@media(max-width:600px){.tier-grid{grid-template-columns:1fr}}
+.tier-card{border:2px solid #e0ddd8;border-radius:14px;background:#fff;padding:18px;cursor:pointer;transition:all .15s;user-select:none;-webkit-tap-highlight-color:transparent}
+.tier-card:hover{border-color:#1a1a1a;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.tier-card:active{transform:translateY(0)}
+.tier-card.active{border-color:#e85d26;background:#fff8f5}
+.tier-card.t2.active{border-color:#2563eb;background:#f0f4ff}
+.tier-card.t3.active{border-color:#16a34a;background:#f0fdf4}
+.tc-dot{width:8px;height:8px;border-radius:50%;background:#e85d26;display:inline-block;margin-right:6px}
+.t2 .tc-dot{background:#2563eb}
+.t3 .tc-dot{background:#16a34a}
+.tc-num{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;margin-bottom:8px;display:flex;align-items:center}
+.tier-card.active .tc-num{color:#e85d26}
+.tier-card.t2.active .tc-num{color:#2563eb}
+.tier-card.t3.active .tc-num{color:#16a34a}
+.tc-cn{font-size:17px;font-weight:700;font-family:'Noto Serif SC',serif;margin-bottom:6px}
+.tc-desc{font-size:11px;color:#888;line-height:1.5}
+.start-btn{width:100%;padding:16px;background:#1a1a1a;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:.5rem}
+.start-btn:hover{opacity:.85}
+.footer-credit{text-align:right;margin-top:1.5rem;font-size:11px;color:#bbb}
+/* ── Student Info ── */
+.si-wrap{max-width:580px;margin:0 auto;padding:3rem 1.5rem}
+.si-card{background:#fff;border:1.5px solid #e0ddd8;border-radius:16px;padding:2rem}
+.si-title{font-size:18px;font-weight:700;font-family:'Noto Serif SC',serif;margin-bottom:1.5rem}
+.si-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:500px){.si-row{grid-template-columns:1fr}}
+.si-label{font-size:11px;font-weight:600;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.si-input{width:100%;border:1.5px solid #e0ddd8;border-radius:8px;padding:10px 12px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none}
+.si-input:focus{border-color:#1a1a1a}
+.si-start-btn{width:100%;padding:14px;background:#1a1a1a;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:1rem}
+.si-back{text-align:center;margin-top:1rem;font-size:12px;color:#888;cursor:pointer}
+/* ── Quiz ── */
+.quiz-wrap{max-width:640px;margin:0 auto;padding:2rem 1.5rem}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.q-counter{font-size:13px;font-weight:600;color:#888}
+.q-card{background:#fff;border:1.5px solid #e0ddd8;border-radius:16px;padding:1.75rem;margin-bottom:1rem}
+.q-stem{font-size:15px;line-height:1.6;margin-bottom:1.25rem}
+.choices{display:grid;gap:8px}
+.choice-btn{width:100%;text-align:left;padding:12px 14px;border:1.5px solid #e0ddd8;border-radius:10px;background:#fff;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .12s}
+.choice-btn:hover{border-color:#1a1a1a}
+.choice-btn.correct{border-color:#16a34a;background:#f0fdf4;color:#15803d}
+.choice-btn.wrong{border-color:#dc2626;background:#fef2f2;color:#dc2626}
+.hint-box{background:#f7f5f0;border-radius:8px;padding:10px 14px;font-size:12px;color:#666;margin-top:10px;display:none}
+.next-btn{width:100%;padding:13px;background:#fff;border:1.5px solid #e0ddd8;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:10px;display:none}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match-item{padding:10px;border:1.5px solid #e0ddd8;border-radius:8px;cursor:pointer;font-size:13px;text-align:center;background:#fff}
+.match-item.selected{border-color:#2563eb;background:#f0f4ff}
+.match-item.matched-correct{border-color:#16a34a;background:#f0fdf4}
+.match-item.matched-wrong{border-color:#dc2626;background:#fef2f2}
+.fill-input{width:100%;border:1.5px solid #e0ddd8;border-radius:8px;padding:10px 12px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:8px}
+.fill-input:focus{border-color:#1a1a1a}
+.fill-submit{padding:10px 20px;background:#1a1a1a;color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.passage-box{background:#f7f5f0;border-radius:10px;padding:14px;font-size:14px;line-height:2;margin-bottom:1rem}
+.hots-prompts{list-style:disc;padding-left:1.25rem;margin:10px 0;font-size:13px;color:#555;line-height:1.8}
+.hots-area{width:100%;border:1.5px solid #e0ddd8;border-radius:8px;padding:10px;font-size:13px;font-family:'DM Sans',sans-serif;resize:vertical;min-height:120px;margin-top:8px}
+.hots-submit{padding:10px 20px;background:#1a1a1a;color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:8px}
+.nav-row{display:flex;gap:8px;margin-top:10px}
+.nav-btn{flex:1;padding:11px;background:#fff;border:1.5px solid #e0ddd8;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;color:#888}
+.nav-btn:disabled{opacity:.35;cursor:default}
+ruby rt{font-size:.55em;color:#888}
+/* ── Result ── */
+.result-wrap{max-width:640px;margin:0 auto;padding:3rem 1.5rem;text-align:center}
+.result-stars{font-size:2.5rem;margin-bottom:.5rem}
+.result-score{font-size:2rem;font-weight:700;margin-bottom:.5rem}
+.result-msg{font-size:14px;color:#666;margin-bottom:2rem}
+.result-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.r-btn{padding:11px 22px;border-radius:10px;border:1.5px solid #e0ddd8;background:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.r-btn-primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: SETUP -->
+<div class="page active" id="pageSetup">
+<div class="setup">
+  <div class="brand">
+    <div class="brand-icon">跨</div>
+    <div>
+      <h1>跨越丝路 · 2A-L9 · <span style="font-family:'Noto Serif SC',serif">我今天很忙</span></h1>
+      <p>Across the Silk Route · 2A · Lesson 9 · I am very busy today</p>
+    </div>
+  </div>
+  <div class="section-label">Select Mastery Tier 选择分层</div>
+  <div class="tier-grid">
+    <div class="tier-card t1 active" id="tc0">
+      <div class="tc-num"><span class="tc-dot"></span>TIER 1</div>
+      <div class="tc-cn">迈向掌握</div>
+      <div class="tc-desc">10 questions · Core vocabulary &amp; sentence patterns · Working toward mastery</div>
+    </div>
+    <div class="tier-card t2" id="tc1">
+      <div class="tc-num"><span class="tc-dot"></span>TIER 2</div>
+      <div class="tc-cn">达到掌握</div>
+      <div class="tc-desc">10 questions · 8 basic + 2 HSK grammar · Working at mastery</div>
+    </div>
+    <div class="tier-card t3" id="tc2">
+      <div class="tc-num"><span class="tc-dot"></span>TIER 3</div>
+      <div class="tc-cn">深度掌握</div>
+      <div class="tc-desc">8 questions · 5 basic + 2 reading + 1 critical thinking · Mastery with depth</div>
+    </div>
+  </div>
+  <button class="start-btn" id="startBtn">开始练习 · Start Quiz →</button>
+  <div class="footer-credit">Designed by Sun Hao</div>
+</div>
+</div>
+
+<!-- PAGE 2: STUDENT INFO -->
+<div class="page" id="pageInfo">
+<div class="si-wrap">
+  <div class="si-card">
+    <div class="si-title">🎒 学生信息 · Student Info</div>
+    <div class="si-row">
+      <div><div class="si-label">Name 姓名</div><input class="si-input" id="si_name" placeholder="Your name"></div>
+      <div><div class="si-label">Class 班级</div><input class="si-input" id="si_class" placeholder="e.g. 7A"></div>
+    </div>
+    <div style="margin-bottom:12px"><div class="si-label">School 学校</div><input class="si-input" id="si_school" placeholder="School name"></div>
+    <button class="si-start-btn" id="confirmBtn">确认并开始 · Confirm &amp; Start →</button>
+    <div class="si-back" id="backBtn">← 返回 · Back</div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE 3: QUIZ -->
+<div class="page" id="pageQuiz">
+<div class="quiz-wrap">
+  <div class="quiz-header">
+    <div class="q-counter" id="qCounter">Q1 / 10</div>
+    <div id="timerDisplay" style="font-size:13px;color:#888"></div>
+  </div>
+  <div class="q-card" id="qCard"></div>
+  <div class="hint-box" id="hintBox"></div>
+  <button class="next-btn" id="nextBtn">Next →</button>
+  <div class="nav-row">
+    <button class="nav-btn" id="prevNavBtn" disabled>← Previous</button>
+    <button class="nav-btn" id="nextNavBtn">Next →</button>
+  </div>
+</div>
+</div>
+
+<!-- PAGE 4: RESULT -->
+<div class="page" id="pageResult">
+<div class="result-wrap">
+  <div class="result-stars" id="rStars">⭐</div>
+  <div class="result-score" id="rScore">0 / 0</div>
+  <div class="result-msg" id="rMsg"></div>
+  <div class="result-btns">
+    <button class="r-btn r-btn-primary" id="retryBtn">再试一次 Retry</button>
+    <button class="r-btn" id="backSetupBtn">← Change Tier</button>
+  </div>
+</div>
+</div>
+
+<script>
+const LESSONS = [
+{ id:'2A-L9', num:'Lesson 2A-9', title:'I am very busy today', cn:'我今天很忙',
+  tiers:[
+
+  // TIER 1 · 迈向掌握 — 10 Workbook-style questions
+  { qs:[
+    { type:'mc', stem:'😰 The picture shows someone rushing around with lots to do. Which word matches? <ruby>忙<rt>máng</rt></ruby>', choices:['Busy 😰', 'Happy 😊', 'Tired 😴', 'Thirsty 🥤'], ans:0, hint:'忙 (máng) = busy.' },
+    { type:'mc', stem:'😴 The picture shows someone yawning after a long day. Which word matches? <ruby>累<rt>lèi</rt></ruby>', choices:['Tired 😴', 'Busy 😰', 'Hungry 😋', 'Happy 😊'], ans:0, hint:'累 (lèi) = tired.' },
+    { type:'mc', stem:'😋 The picture shows someone looking at food hungrily. Which word matches? <ruby>饿<rt>è</rt></ruby>', choices:['Hungry 😋', 'Thirsty 🥤', 'Tired 😴', 'Busy 😰'], ans:0, hint:'饿 (è) = hungry.' },
+    { type:'mc', stem:'🥤 The picture shows someone reaching for a glass of water. Which word matches? <ruby>渴<rt>kě</rt></ruby>', choices:['Thirsty 🥤', 'Hungry 😋', 'Busy 😰', 'Happy 😊'], ans:0, hint:'渴 (kě) = thirsty.' },
+    { type:'mc', stem:'😊 The picture shows someone smiling with joy. Which word matches? <ruby>高兴<rt>gāoxìng</rt></ruby>', choices:['Happy 😊', 'Tired 😴', 'Busy 😰', 'Thirsty 🥤'], ans:0, hint:'高兴 (gāoxìng) = happy.' },
+    { type:'match', stem:'Match each Chinese word to its English meaning.', left:['<ruby>忙<rt>máng</rt></ruby>', '<ruby>累<rt>lèi</rt></ruby>', '<ruby>饿<rt>è</rt></ruby>', '<ruby>渴<rt>kě</rt></ruby>'], right:['Thirsty 🥤', 'Busy 😰', 'Hungry 😋', 'Tired 😴'], pairs:[[0, 1], [1, 3], [2, 2], [3, 0]], hint:'忙=busy, 累=tired, 饿=hungry, 渴=thirsty.' },
+    { type:'mc', stem:'📅 <ruby>今天<rt>jīntiān</rt></ruby> means:', choices:['Today', 'Yesterday', 'Tomorrow', 'Every day'], ans:0, hint:'今天 (jīntiān) = today.' },
+    { type:'mc', stem:'How do you say "I am very busy today"?', choices:['<ruby>我今天很忙<rt>Wǒ jīntiān hěn máng</rt></ruby>。', '<ruby>你今天忙吗<rt>Nǐ jīntiān máng ma</rt></ruby>？', '<ruby>我今天很累<rt>Wǒ jīntiān hěn lèi</rt></ruby>。', '<ruby>我很高兴<rt>Wǒ hěn gāoxìng</rt></ruby>。'], ans:0, hint:'我今天很忙 = I am very busy today.' },
+    { type:'mc', stem:'How do you ask "Are you busy today?"', choices:['<ruby>你今天忙吗<rt>Nǐ jīntiān máng ma</rt></ruby>？', '<ruby>我今天很忙<rt>Wǒ jīntiān hěn máng</rt></ruby>。', '<ruby>你今天累吗<rt>Nǐ jīntiān lèi ma</rt></ruby>？', '<ruby>你很忙<rt>Nǐ hěn máng</rt></ruby>。'], ans:0, hint:'你今天忙吗？= Are you busy today? 吗 at the end makes it a question.' },
+    { type:'mc', stem:'🏃 <ruby>运动会<rt>yùndònghuì</rt></ruby> means:', choices:['Sports day 🏃', 'Birthday party 🎂', 'School trip 🚌', 'Class test 📝'], ans:0, hint:'运动会 (yùndònghuì) = sports day. Chinese schools hold 运动会 every year.' },
+  ]},
+
+  // TIER 2 · 达到掌握 — 8 basic + 2 HSK questions
+  { qs:[
+    { type:'mc', stem:'😰 Which Chinese word means "busy"?', choices:['<ruby>忙<rt>máng</rt></ruby>', '<ruby>累<rt>lèi</rt></ruby>', '<ruby>饿<rt>è</rt></ruby>', '<ruby>渴<rt>kě</rt></ruby>'], ans:0, hint:'忙 (máng) = busy.' },
+    { type:'mc', stem:'😴 Which Chinese word means "tired"?', choices:['<ruby>累<rt>lèi</rt></ruby>', '<ruby>忙<rt>máng</rt></ruby>', '<ruby>高兴<rt>gāoxìng</rt></ruby>', '<ruby>渴<rt>kě</rt></ruby>'], ans:0, hint:'累 (lèi) = tired.' },
+    { type:'mc', stem:'Your friend asks <ruby>你今天忙吗<rt>Nǐ jīntiān máng ma</rt></ruby>？ You ARE busy. You reply:', choices:['<ruby>我今天很忙<rt>Wǒ jīntiān hěn máng</rt></ruby>。', '<ruby>你今天很忙<rt>Nǐ jīntiān hěn máng</rt></ruby>。', '<ruby>我今天不忙<rt>Wǒ jīntiān bù máng</rt></ruby>。', '<ruby>我今天很累<rt>Wǒ jīntiān hěn lèi</rt></ruby>。'], ans:0, hint:'我今天很忙 = I am very busy today.' },
+    { type:'mc', stem:'Your friend asks <ruby>你今天忙吗<rt>Nǐ jīntiān máng ma</rt></ruby>？ You are NOT busy. You reply:', choices:['<ruby>我今天不忙<rt>Wǒ jīntiān bù máng</rt></ruby>。', '<ruby>我今天很忙<rt>Wǒ jīntiān hěn máng</rt></ruby>。', '<ruby>你今天不忙<rt>Nǐ jīntiān bù máng</rt></ruby>。', '<ruby>我不知道<rt>Wǒ bù zhīdào</rt></ruby>。'], ans:0, hint:'不 (bù) = not. 我今天不忙 = I am not busy today.' },
+    { type:'match', stem:'Match each feeling to its Chinese word.', left:['Busy 😰', 'Tired 😴', 'Hungry 😋', 'Happy 😊'], right:['<ruby>高兴<rt>gāoxìng</rt></ruby>', '<ruby>忙<rt>máng</rt></ruby>', '<ruby>累<rt>lèi</rt></ruby>', '<ruby>饿<rt>è</rt></ruby>'], pairs:[[0, 1], [1, 2], [2, 3], [3, 0]], hint:'busy=忙, tired=累, hungry=饿, happy=高兴.' },
+    { type:'mc', stem:'How do you say "I am very happy"?', choices:['<ruby>我很高兴<rt>Wǒ hěn gāoxìng</rt></ruby>。', '<ruby>我很忙<rt>Wǒ hěn máng</rt></ruby>。', '<ruby>我很累<rt>Wǒ hěn lèi</rt></ruby>。', '<ruby>我很渴<rt>Wǒ hěn kě</rt></ruby>。'], ans:0, hint:'我很高兴 = I am very happy. Pattern: 我很 + feeling word.' },
+    { type:'mc', stem:'<ruby>什么时候<rt>shénme shíhou</rt></ruby> means:', choices:['When / what time', 'Where', 'Why', 'How many'], ans:0, hint:'什么时候 (shénme shíhou) = when. Used to ask about time.' },
+    { type:'mc', stem:'Which sentence correctly uses <ruby>很<rt>hěn</rt></ruby> (very)?', choices:['<ruby>我今天很忙<rt>Wǒ jīntiān hěn máng</rt></ruby>。', '<ruby>很我今天忙<rt>hěn wǒ jīntiān máng</rt></ruby>。', '<ruby>我今天忙很<rt>Wǒ jīntiān máng hěn</rt></ruby>。', '<ruby>我很今天忙<rt>Wǒ hěn jīntiān máng</rt></ruby>。'], ans:0, hint:'很 goes BEFORE the adjective: Subject + 很 + feeling word.' },
+    { type:'mc', stem:'🌟 HSK: <ruby>吗<rt>ma</rt></ruby> is placed at the END of a statement to make a yes/no question. Which is correct?', choices:['<ruby>你今天忙吗<rt>Nǐ jīntiān máng ma</rt></ruby>？', '<ruby>吗你今天忙<rt>ma nǐ jīntiān máng</rt></ruby>？', '<ruby>你吗今天忙<rt>Nǐ ma jīntiān máng</rt></ruby>？', '<ruby>你今天吗忙<rt>Nǐ jīntiān ma máng</rt></ruby>？'], ans:0, hint:'吗 ALWAYS goes at the very end: 你今天忙吗？' },
+    { type:'mc', stem:'🌟 HSK: To say you are NOT feeling something, use <ruby>不<rt>bù</rt></ruby> before the adjective. Which means "I am not tired"?', choices:['<ruby>我不累<rt>Wǒ bù lèi</rt></ruby>。', '<ruby>我很累<rt>Wǒ hěn lèi</rt></ruby>。', '<ruby>我累不<rt>Wǒ lèi bù</rt></ruby>。', '<ruby>不我累<rt>bù wǒ lèi</rt></ruby>。'], ans:0, hint:'不 goes BEFORE the adjective: 我不累 = I am not tired.' },
+  ]},
+
+  // TIER 3 · 深度掌握 — 5 basic + 2 reading + 1 HOTS
+  { qs:[
+    { type:'mc', stem:'😋 Which Chinese word means "hungry"?', choices:['<ruby>饿<rt>è</rt></ruby>', '<ruby>渴<rt>kě</rt></ruby>', '<ruby>忙<rt>máng</rt></ruby>', '<ruby>高兴<rt>gāoxìng</rt></ruby>'], ans:0, hint:'饿 (è) = hungry.' },
+    { type:'mc', stem:'How do you say "Are you busy today?"', choices:['<ruby>你今天忙吗<rt>Nǐ jīntiān máng ma</rt></ruby>？', '<ruby>你今天很忙<rt>Nǐ jīntiān hěn máng</rt></ruby>。', '<ruby>我今天忙吗<rt>Wǒ jīntiān máng ma</rt></ruby>？', '<ruby>你忙今天吗<rt>Nǐ máng jīntiān ma</rt></ruby>？'], ans:0, hint:'你今天忙吗？= Are you busy today?' },
+    { type:'match', stem:'Match each sentence to its meaning.', left:['<ruby>我今天很忙<rt>Wǒ jīntiān hěn máng</rt></ruby>。', '<ruby>我很累<rt>Wǒ hěn lèi</rt></ruby>。', '<ruby>你今天忙吗<rt>Nǐ jīntiān máng ma</rt></ruby>？', '<ruby>我不饿<rt>Wǒ bù è</rt></ruby>。'], right:['I am not hungry.', 'Are you busy today?', 'I am very busy today.', 'I am very tired.'], pairs:[[0, 2], [1, 3], [2, 1], [3, 0]], hint:'Key sentences for this lesson.' },
+    { type:'mc', stem:'After a long sports day, your friend looks exhausted. Which word best describes them?', choices:['<ruby>累<rt>lèi</rt></ruby> (tired)', '<ruby>高兴<rt>gāoxìng</rt></ruby> (happy)', '<ruby>渴<rt>kě</rt></ruby> (thirsty)', '<ruby>忙<rt>máng</rt></ruby> (busy)'], ans:0, hint:'累 (lèi) = tired. After a long sports day, you feel 累!' },
+    { type:'mc', stem:'🌟 Grammar: In Chinese, <ruby>很<rt>hěn</rt></ruby> (very) goes BEFORE the adjective. Which is the correct word order for "I am very happy"?', choices:['我 + 很 + 高兴', '我 + 高兴 + 很', '很 + 我 + 高兴', '高兴 + 我 + 很'], ans:0, hint:'Pattern: Subject + 很 + feeling word. 我很高兴 = I am very happy.' },
+    { type:'reading', passageLabel:'Reading · 阅读', passage:'<ruby>今天<rt>jīntiān</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>运动会<rt>yùndònghuì</rt></ruby>。<ruby>法蒂玛<rt>Fǎdìmǎ</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>忙<rt>máng</rt></ruby>，<ruby>也<rt>yě</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>累<rt>lèi</rt></ruby>。<ruby>她<rt>tā</rt></ruby><ruby>问<rt>wèn</rt></ruby><ruby>哈桑<rt>Hāsāng</rt></ruby>："<ruby>你<rt>nǐ</rt></ruby><ruby>今天<rt>jīntiān</rt></ruby><ruby>忙<rt>máng</rt></ruby><ruby>吗<rt>ma</rt></ruby>？"<ruby>哈桑<rt>Hāsāng</rt></ruby><ruby>说<rt>shuō</rt></ruby>："<ruby>我<rt>wǒ</rt></ruby><ruby>今天<rt>jīntiān</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>忙<rt>máng</rt></ruby>，<ruby>而且<rt>érqiě</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>渴<rt>kě</rt></ruby>。"<ruby>运动会<rt>yùndònghuì</rt></ruby><ruby>结束<rt>jiéshù</rt></ruby><ruby>后<rt>hòu</rt></ruby>，<ruby>他们<rt>tāmen</rt></ruby><ruby>都<rt>dōu</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>高兴<rt>gāoxìng</rt></ruby>。', stem:'According to the passage, how does Fatima feel during sports day?', choices:['Busy and tired 😰😴', 'Happy and hungry 😊😋', 'Thirsty and happy 🥤😊', 'Tired and hungry 😴😋'], ans:0, hint:'Find the two feelings Fatima has in the passage.' },
+    { type:'reading', passageLabel:'Reading · 阅读', passage:'<ruby>今天<rt>jīntiān</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>运动会<rt>yùndònghuì</rt></ruby>。<ruby>法蒂玛<rt>Fǎdìmǎ</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>忙<rt>máng</rt></ruby>，<ruby>也<rt>yě</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>累<rt>lèi</rt></ruby>。<ruby>她<rt>tā</rt></ruby><ruby>问<rt>wèn</rt></ruby><ruby>哈桑<rt>Hāsāng</rt></ruby>："<ruby>你<rt>nǐ</rt></ruby><ruby>今天<rt>jīntiān</rt></ruby><ruby>忙<rt>máng</rt></ruby><ruby>吗<rt>ma</rt></ruby>？"<ruby>哈桑<rt>Hāsāng</rt></ruby><ruby>说<rt>shuō</rt></ruby>："<ruby>我<rt>wǒ</rt></ruby><ruby>今天<rt>jīntiān</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>忙<rt>máng</rt></ruby>，<ruby>而且<rt>érqiě</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>渴<rt>kě</rt></ruby>。"<ruby>运动会<rt>yùndònghuì</rt></ruby><ruby>结束<rt>jiéshù</rt></ruby><ruby>后<rt>hòu</rt></ruby>，<ruby>他们<rt>tāmen</rt></ruby><ruby>都<rt>dōu</rt></ruby><ruby>很<rt>hěn</rt></ruby><ruby>高兴<rt>gāoxìng</rt></ruby>。', stem:'How do Fatima and Hassan feel at the END of sports day?', choices:['Very happy 😊', 'Very tired 😴', 'Very hungry 😋', 'Very thirsty 🥤'], ans:0, hint:'Find what they feel after the sports day ends.' },
+    { type:'hots', stem:'In China, schools hold an annual <ruby>运动会<rt>yùndònghuì</rt></ruby> (sports day) where students compete in running, jumping and team events. Think about this: how does your school sports day in the UAE compare to a Chinese school sports day? Do you think sports days are important for students — why or why not?', prompts:['Think about: what feelings do you experience on your school sports day? Use the vocabulary: 忙 (busy), 累 (tired), 高兴 (happy).', 'In China, sports day is a big school event with the whole school watching. Is your sports day similar or different?', 'Do you think doing sport together helps build friendship? Give an example from your own experience.'], hint:'No single right answer. Use the vocabulary from this lesson: 忙, 累, 饿, 渴, 高兴.' },
+  ]},
+
+]}
+];
+
+// ── State ──
+var selectedTier = 0;
+var currentQs = [];
+var qIndex = 0;
+var score = 0;
+var responses = [];
+var studentName = '', studentClass = '', studentSchool = '';
+
+// ── Page navigation ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── Tier selection ──
+function selectTier(i) {
+  selectedTier = i;
+  document.querySelectorAll('.tier-card').forEach(function(el, j){
+    el.classList.toggle('active', j === i);
+  });
+}
+
+// ── Start quiz ──
+function startQuiz() {
+  studentName  = (document.getElementById('si_name').value || 'Student').trim();
+  studentClass = (document.getElementById('si_class').value || '').trim();
+  studentSchool= (document.getElementById('si_school').value || '').trim();
+  currentQs = LESSONS[0].tiers[selectedTier].qs.slice();
+  // Shuffle choices for mc/reading questions
+  currentQs.forEach(function(q){
+    if ((q.type==='mc'||q.type==='reading') && q.choices) {
+      var correct = q.choices[q.ans];
+      var arr = q.choices.slice();
+      for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}
+      q._choices = arr;
+      q._ans = arr.indexOf(correct);
+    }
+  });
+  qIndex = 0; score = 0;
+  responses = new Array(currentQs.length).fill(null);
+  showPage('pageQuiz');
+  renderQ();
+}
+
+// ── Render question ──
+function renderQ() {
+  var q = currentQs[qIndex];
+  var total = currentQs.length;
+  document.getElementById('qCounter').textContent = 'Q'+(qIndex+1)+' / '+total;
+  document.getElementById('hintBox').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('prevNavBtn').disabled = qIndex === 0;
+  document.getElementById('nextNavBtn').disabled = qIndex >= total-1;
+
+  var html = '<div class="q-stem">'+q.stem+'</div>';
+
+  if (q.type === 'mc' || q.type === 'reading') {
+    if (q.type === 'reading' && q.passage) {
+      html = '<div class="passage-box">'+q.passage+'</div>' + html;
+    }
+    var choices = q._choices || q.choices;
+    var answered = responses[qIndex];
+    html += '<div class="choices">';
+    choices.forEach(function(c, i){
+      var cls = 'choice-btn';
+      if (answered !== null) {
+        var correctIdx = q._ans !== undefined ? q._ans : q.ans;
+        if (i === correctIdx) cls += ' correct';
+        else if (i === answered && i !== correctIdx) cls += ' wrong';
+      }
+      html += '<button class="'+cls+'" data-i="'+i+'">'+c+'</button>';
+    });
+    html += '</div>';
+  }
+  else if (q.type === 'match') {
+    html += '<div class="match-grid" id="matchGrid">';
+    q.left.forEach(function(item, i){
+      html += '<div class="match-item left-item" data-i="'+i+'">'+item+'</div>';
+    });
+    q.right.forEach(function(item, i){
+      html += '<div class="match-item right-item" data-i="'+i+'">'+item+'</div>';
+    });
+    html += '</div>';
+  }
+  else if (q.type === 'fill') {
+    html += '<div><input class="fill-input" id="fillInput" placeholder="Type your answer..."><button class="fill-submit" id="fillSubmit">Check ✓</button></div>';
+  }
+  else if (q.type === 'hots') {
+    html += '<ul class="hots-prompts">';
+    q.prompts.forEach(function(p){ html += '<li>'+p+'</li>'; });
+    html += '</ul><textarea class="hots-area" id="hotsArea" placeholder="Write your answer here..."></textarea>';
+    html += '<br><button class="hots-submit" id="hotsSubmit">Submit →</button>';
+  }
+
+  document.getElementById('qCard').innerHTML = html;
+
+  // Attach events
+  if (q.type === 'mc' || q.type === 'reading') {
+    if (responses[qIndex] === null) {
+      document.querySelectorAll('.choice-btn').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var i = parseInt(this.dataset.i);
+          var correctIdx = q._ans !== undefined ? q._ans : q.ans;
+          responses[qIndex] = i;
+          if (i === correctIdx) score++;
+          renderQ();
+          document.getElementById('hintBox').textContent = q.hint;
+          document.getElementById('hintBox').style.display = 'block';
+          document.getElementById('nextBtn').style.display = 'block';
+        });
+      });
+    } else {
+      document.getElementById('hintBox').textContent = q.hint;
+      document.getElementById('hintBox').style.display = 'block';
+      document.getElementById('nextBtn').style.display = 'block';
+    }
+  }
+  else if (q.type === 'match') {
+    var selLeft = null, selRight = null;
+    var matched = {};
+    document.querySelectorAll('.left-item,.right-item').forEach(function(el){
+      el.addEventListener('click', function(){
+        if (this.classList.contains('left-item')) {
+          if (selLeft) selLeft.classList.remove('selected');
+          selLeft = this; this.classList.add('selected');
+        } else {
+          if (selRight) selRight.classList.remove('selected');
+          selRight = this; this.classList.add('selected');
+        }
+        if (selLeft && selRight) {
+          var li = parseInt(selLeft.dataset.i);
+          var ri = parseInt(selRight.dataset.i);
+          var correct = q.pairs.some(function(p){ return p[0]===li && p[1]===ri; });
+          selLeft.classList.remove('selected'); selRight.classList.remove('selected');
+          selLeft.classList.add(correct?'matched-correct':'matched-wrong');
+          selRight.classList.add(correct?'matched-correct':'matched-wrong');
+          if (correct) { matched[li]=ri; score++; }
+          selLeft = null; selRight = null;
+          if (Object.keys(matched).length === q.pairs.length) {
+            responses[qIndex] = matched;
+            document.getElementById('hintBox').textContent = q.hint;
+            document.getElementById('hintBox').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'block';
+          }
+        }
+      });
+    });
+  }
+  else if (q.type === 'fill') {
+    document.getElementById('fillSubmit').addEventListener('click', function(){
+      var val = document.getElementById('fillInput').value.trim().toLowerCase();
+      var correct = Array.isArray(q.ans) ? q.ans.map(function(a){return a.toLowerCase();}) : [String(q.ans).toLowerCase()];
+      var ok = correct.indexOf(val) >= 0;
+      if (ok) score++;
+      responses[qIndex] = val;
+      document.getElementById('fillInput').style.borderColor = ok ? '#16a34a' : '#dc2626';
+      document.getElementById('hintBox').textContent = (ok?'✅ Correct! ':'❌ ') + q.hint;
+      document.getElementById('hintBox').style.display = 'block';
+      document.getElementById('nextBtn').style.display = 'block';
+    });
+  }
+  else if (q.type === 'hots') {
+    document.getElementById('hotsSubmit').addEventListener('click', function(){
+      var val = document.getElementById('hotsArea').value.trim();
+      if (val.length > 10) { responses[qIndex] = val; score++; }
+      document.getElementById('nextBtn').style.display = 'block';
+    });
+  }
+}
+
+function nextQ() {
+  qIndex++;
+  if (qIndex >= currentQs.length) showResult();
+  else renderQ();
+}
+
+function showResult() {
+  var total = currentQs.length;
+  var pct = score/total;
+  document.getElementById('rStars').textContent = pct===1?'⭐⭐⭐':pct>=.7?'⭐⭐':'⭐';
+  document.getElementById('rScore').textContent = score+' / '+total;
+  var msgs = ['Keep practising! Focus on the key vocabulary: 忙, 累, 饿, 渴, 高兴.','Good work! Try using these words in sentences.','Excellent! You have mastered this lesson.'];
+  document.getElementById('rMsg').textContent = msgs[selectedTier]||msgs[0];
+  showPage('pageResult');
+}
+
+// ── Event listeners ──
+document.getElementById('tc0').addEventListener('click', function(){ selectTier(0); });
+document.getElementById('tc1').addEventListener('click', function(){ selectTier(1); });
+document.getElementById('tc2').addEventListener('click', function(){ selectTier(2); });
+document.getElementById('startBtn').addEventListener('click', function(){ showPage('pageInfo'); });
+document.getElementById('confirmBtn').addEventListener('click', startQuiz);
+document.getElementById('backBtn').addEventListener('click', function(){ showPage('pageSetup'); });
+document.getElementById('nextBtn').addEventListener('click', nextQ);
+document.getElementById('prevNavBtn').addEventListener('click', function(){ if(qIndex>0){qIndex--;renderQ();} });
+document.getElementById('nextNavBtn').addEventListener('click', function(){ if(qIndex<currentQs.length-1){qIndex++;renderQ();} });
+document.getElementById('retryBtn').addEventListener('click', function(){ startQuiz(); });
+document.getElementById('backSetupBtn').addEventListener('click', function(){ showPage('pageSetup'); });
+</script>
+</body>
+</html>
